@@ -23,7 +23,7 @@ const HOME=[
  [[14,7],[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
 ];
 function freshTokens(){return Array.from({length:4},()=>[-1,-1,-1,-1]);}
-function createGame(){return {players:COLORS.map((color,i)=>({color,index:i,tokens:[-1,-1,-1,-1]})),turn:0,dice:null,sixInRow:0,status:"playing",winner:null,turns:0};}
+function createGame(teams=false){return {teams:!!teams,players:COLORS.map((color,i)=>({color,index:i,tokens:[-1,-1,-1,-1]})),turn:0,dice:null,sixInRow:0,status:"playing",winner:null,turns:0};}
 function clone(g){return JSON.parse(JSON.stringify(g));}
 function legalMoves(g,dice=g.dice){if(g.status!=="playing"||!Number.isInteger(dice)||dice<1||dice>6)return [];const tokens=g.players[g.turn].tokens;return tokens.map((p,i)=>({p,i})).filter(({p})=>p===-1?dice===6:p<58&&p+dice<=58).map(x=>x.i);}
 function roll(g,value){if(g.status!=="playing"||g.dice!==null)throw Error("Roll is not available now");if(!Number.isInteger(value)||value<1||value>6)throw Error("Dice must be 1..6");const n=clone(g);if(value===6)n.sixInRow++;else n.sixInRow=0;
@@ -34,8 +34,8 @@ function isSafe(index){return SAFE.includes(index);}
 function applyMove(g,tokenIndex){const options=legalMoves(g);if(!options.includes(tokenIndex))throw Error("Illegal token move");const n=clone(g),player=n.turn,dice=n.dice;let p=n.players[player].tokens[tokenIndex];p=p===-1?0:p+dice;const result={game:n,captured:[],finished:false,won:false};
 if(p>=58){p=58;result.finished=true;}
 n.players[player].tokens[tokenIndex]=p;
-if(p>=0&&p<=51){const target=globalTrack(player,p);if(!isSafe(target)){for(let other=0;other<4;other++){if(other===player)continue;for(let t=0;t<4;t++){const op=n.players[other].tokens[t];if(op>=0&&op<=51&&globalTrack(other,op)===target){n.players[other].tokens[t]=-1;result.captured.push({player:other,token:t});}}}}}
-if(n.players[player].tokens.every(x=>x===58)){n.status="won";n.winner=player;result.won=true;}
+if(p>=0&&p<=51){const target=globalTrack(player,p);if(!isSafe(target)){for(let other=0;other<4;other++){if(other===player||(n.teams&&other%2===player%2))continue;for(let t=0;t<4;t++){const op=n.players[other].tokens[t];if(op>=0&&op<=51&&globalTrack(other,op)===target){n.players[other].tokens[t]=-1;result.captured.push({player:other,token:t});}}}}}
+const teamWon=n.teams?n.players.filter(x=>x.index%2===player%2).every(x=>x.tokens.every(t=>t===58)):n.players[player].tokens.every(x=>x===58);if(teamWon){n.status="won";n.winner=player;result.won=true;}
 if(dice!==6){n.turn=(player+1)%4;n.sixInRow=0;n.turns++;}n.dice=null;result.game=n;return result;}
 function tokenCell(player,progress){if(progress===-1)return null;if(progress===58)return {finished:true};if(progress<=51)return PATH[globalTrack(player,progress)];return HOME[player][progress-52];}
 function board(){return {path:PATH.map(x=>x.slice()),home:HOME.map(a=>a.map(x=>x.slice())),safe:SAFE.slice(),starts:START.slice()};}
