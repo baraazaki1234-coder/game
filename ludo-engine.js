@@ -37,7 +37,7 @@ function applyMove(g,tokenIndex,eventRoll){const options=legalMoves(g);if(!optio
 if(p>=58){p=58;result.finished=true;}
 n.players[player].tokens[tokenIndex]=p;
 if(p>=0&&p<=51){const target=globalTrack(player,p);if(!isSafe(target)){for(let other=0;other<4;other++){if(other===player||(n.teams&&other%2===player%2))continue;for(let t=0;t<4;t++){const op=n.players[other].tokens[t];if(op>=0&&op<=51&&globalTrack(other,op)===target){if(n.players[other].shield>0){n.players[other].shield--;result.captured.push({player:other,token:t,blocked:true});}else{n.players[other].tokens[t]=-1;result.captured.push({player:other,token:t});}}}}}}
-if(p>=0&&p<=51&&SURPRISE.includes(globalTrack(player,p))){const event=Number.isInteger(eventRoll)?eventRoll:1+Math.floor(Math.random()*3);if(event===1){n.players[player].shield=1;result.event="shield";}else if(event===2){result.event="extraTurn";}else{result.event="coins";}}
+if(p>=0&&p<=51&&SURPRISE.includes(globalTrack(player,p))){const event=Number.isInteger(eventRoll)&&eventRoll>=1&&eventRoll<=3?eventRoll:1+Math.floor(Math.random()*3);if(event===1){n.players[player].shield=1;result.event="shield";}else if(event===2){result.event="extraTurn";}else{result.event="coins";}}
 const teamWon=n.teams?n.players.filter(x=>x.index%2===player%2).every(x=>x.tokens.every(t=>t===58)):n.players[player].tokens.every(x=>x===58);if(teamWon){n.status="won";n.winner=player;result.won=true;}
 if(dice!==6&&result.event!=="extraTurn"){n.turn=(player+1)%4;n.sixInRow=0;n.turns++;}n.dice=null;result.game=n;return result;}
 function tokenCell(player,progress){if(progress===-1)return null;if(progress===58)return {finished:true};if(progress<=51)return PATH[globalTrack(player,progress)];return HOME[player][progress-52];}
