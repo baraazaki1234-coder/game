@@ -11,5 +11,5 @@
  g=L.createGame();g.players[0].tokens[0]=7;g.players[1].tokens[0]=47;g.dice=1;assert(L.applyMove(g,0).captured.length===0,"safe square");checks.push("safe square");
  g=L.createGame();g.players[0].tokens[0]=57;assert(!L.legalMoves(g,2).includes(0),"no overshoot");checks.push("no overshoot");
  g=L.createGame();let q=L.roll(g,6);g=q.game;g.dice=null;q=L.roll(g,6);g=q.game;g.dice=null;q=L.roll(g,6);assert(q.forfeited&&q.game.turn===1,"three sixes");checks.push("three sixes rule");
- return {passed:checks.length,checks};
+ g=L.createGame(true);g.players[0].tokens=[57,58,58,58];g.players[2].tokens=[58,58,58,58];g.dice=1;assert(L.applyMove(g,0).won,"team wins when both partners finish");checks.push("team victory condition");\n g=L.createGame(true);g.players[0].tokens[0]=9;g.players[2].tokens[0]=36;g.dice=1;assert(L.applyMove(g,0).captured.length===0,"do not capture partner");checks.push("partner immunity");\n return {passed:checks.length,checks};
 })();
