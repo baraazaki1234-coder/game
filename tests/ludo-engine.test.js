@@ -17,5 +17,15 @@
  g=L.createGame();g.players[0].tokens[0]=4;g.dice=1;m=L.applyMove(g,0,2);assert(m.event==="extraTurn"&&m.game.turn===0,"surprise extra turn");checks.push("surprise event");
  g=L.createGame();g.players[0].tokens[0]=4;g.dice=1;m=L.applyMove(g,0,1);assert(m.event==="shield"&&m.game.players[0].shield===1,"surprise shield");checks.push("surprise shield");
  g=L.createGame();g.players[0].tokens[0]=8;g.players[1].tokens[0]=48;g.players[1].shield=1;g.dice=1;m=L.applyMove(g,0);assert(m.captured[0].blocked&&m.game.players[1].tokens[0]===48&&m.game.players[1].shield===0,"shield blocks capture");checks.push("shield blocks capture");
+ if(globalThis.LammaLudoAI){
+  const AI=globalThis.LammaLudoAI;
+  const profiles=["balanced","aggressive","cautious","runner"];
+  g=L.createGame();g.players[0].tokens=[8,30,-1,-1];g.dice=1;
+  assert(AI.chooseMove(g,1,L,"aggressive")===0,"aggressive bot captures when available");checks.push("aggressive bot prioritizes capture");
+  for(const profile of profiles){g=L.createGame();g.players[0].tokens[0]=12;g.dice=2;const pick=AI.chooseMove(g,2,L,profile);assert(L.legalMoves(g,2).includes(pick),"profile returns legal move: "+profile);}
+  checks.push("all bot profiles choose legal moves");
+  assert(new Set(profiles.map(p=>AI.profileName(p))).size===4,"distinct profile labels");checks.push("distinct bot profiles");
+  assert(AI.getProfile(1,0)==="aggressive"&&AI.getProfile(2,0)==="cautious"&&AI.getProfile(3,0)==="runner","relative bot profiles");checks.push("bot profile assignment");
+ }
  return {passed:checks.length,checks};
 })();
