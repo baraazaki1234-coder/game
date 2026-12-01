@@ -2,7 +2,8 @@ globalThis.LammaLudo=(function(){
 "use strict";
 const COLORS=["red","green","yellow","blue"];
 const START=[0,13,26,39];
-const SAFE=[0,8,13,21,26,34,39,47];\nconst SURPRISE=[5,18,31,44];
+const SAFE=[0,8,13,21,26,34,39,47];
+const SURPRISE=[5,18,31,44];
 const PATH=[];
 for(let c=1;c<=5;c++)PATH.push([6,c]);
 for(let r=5;r>=0;r--)PATH.push([r,6]);
@@ -31,11 +32,13 @@ if(n.sixInRow>=3){n.dice=null;n.sixInRow=0;n.turn=(n.turn+1)%4;n.turns++;return 
 n.dice=value;const moves=legalMoves(n,value);if(!moves.length){n.dice=null;n.turn=(n.turn+1)%4;n.turns++;return {game:n,rolled:value,autoPassed:true,moves:[]};}return {game:n,rolled:value,moves};}
 function globalTrack(player,progress){return (START[player]+progress)%52;}
 function isSafe(index){return SAFE.includes(index);}
-function useAbility(g){if(g.status!=="playing"||g.players[g.turn].abilityUsed)throw Error("Ability unavailable");const n=clone(g);n.players[n.turn].abilityUsed=true;n.players[n.turn].shield=1;return n;}\nfunction applyMove(g,tokenIndex,eventRoll){const options=legalMoves(g);if(!options.includes(tokenIndex))throw Error("Illegal token move");const n=clone(g),player=n.turn,dice=n.dice;let p=n.players[player].tokens[tokenIndex];p=p===-1?0:p+dice;const result={game:n,captured:[],finished:false,won:false,event:null};
+function useAbility(g){if(g.status!=="playing"||g.players[g.turn].abilityUsed)throw Error("Ability unavailable");const n=clone(g);n.players[n.turn].abilityUsed=true;n.players[n.turn].shield=1;return n;}
+function applyMove(g,tokenIndex,eventRoll){const options=legalMoves(g);if(!options.includes(tokenIndex))throw Error("Illegal token move");const n=clone(g),player=n.turn,dice=n.dice;let p=n.players[player].tokens[tokenIndex];p=p===-1?0:p+dice;const result={game:n,captured:[],finished:false,won:false,event:null};
 if(p>=58){p=58;result.finished=true;}
 n.players[player].tokens[tokenIndex]=p;
 if(p>=0&&p<=51){const target=globalTrack(player,p);if(!isSafe(target)){for(let other=0;other<4;other++){if(other===player||(n.teams&&other%2===player%2))continue;for(let t=0;t<4;t++){const op=n.players[other].tokens[t];if(op>=0&&op<=51&&globalTrack(other,op)===target){if(n.players[other].shield>0){n.players[other].shield--;result.captured.push({player:other,token:t,blocked:true});}else{n.players[other].tokens[t]=-1;result.captured.push({player:other,token:t});}}}}}}
-if(p>=0&&p<=51&&SURPRISE.includes(globalTrack(player,p))){const event=Number.isInteger(eventRoll)?eventRoll:1+Math.floor(Math.random()*3);if(event===1){n.players[player].shield=1;result.event="shield";}else if(event===2){result.event="extraTurn";}else{result.event="coins";}}\nconst teamWon=n.teams?n.players.filter(x=>x.index%2===player%2).every(x=>x.tokens.every(t=>t===58)):n.players[player].tokens.every(x=>x===58);if(teamWon){n.status="won";n.winner=player;result.won=true;}
+if(p>=0&&p<=51&&SURPRISE.includes(globalTrack(player,p))){const event=Number.isInteger(eventRoll)?eventRoll:1+Math.floor(Math.random()*3);if(event===1){n.players[player].shield=1;result.event="shield";}else if(event===2){result.event="extraTurn";}else{result.event="coins";}}
+const teamWon=n.teams?n.players.filter(x=>x.index%2===player%2).every(x=>x.tokens.every(t=>t===58)):n.players[player].tokens.every(x=>x===58);if(teamWon){n.status="won";n.winner=player;result.won=true;}
 if(dice!==6&&result.event!=="extraTurn"){n.turn=(player+1)%4;n.sixInRow=0;n.turns++;}n.dice=null;result.game=n;return result;}
 function tokenCell(player,progress){if(progress===-1)return null;if(progress===58)return {finished:true};if(progress<=51)return PATH[globalTrack(player,progress)];return HOME[player][progress-52];}
 function board(){return {path:PATH.map(x=>x.slice()),home:HOME.map(a=>a.map(x=>x.slice())),safe:SAFE.slice(),starts:START.slice()};}
