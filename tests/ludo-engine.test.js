@@ -20,7 +20,7 @@
  if(globalThis.LammaLudoAI){
   const AI=globalThis.LammaLudoAI;
   const profiles=["balanced","aggressive","cautious","runner"];
-  g=L.createGame();g.players[0].tokens=[8,30,-1,-1];g.dice=1;
+  g=L.createGame();g.players[0].tokens=[8,30,-1,-1];g.players[1].tokens[0]=48;g.dice=1;
   assert(AI.chooseMove(g,1,L,"aggressive")===0,"aggressive bot captures when available");checks.push("aggressive bot prioritizes capture");
   for(const profile of profiles){g=L.createGame();g.players[0].tokens[0]=12;g.dice=2;const pick=AI.chooseMove(g,2,L,profile);assert(L.legalMoves(g,2).includes(pick),"profile returns legal move: "+profile);}
   checks.push("all bot profiles choose legal moves");
